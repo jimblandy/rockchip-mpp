@@ -213,8 +213,15 @@ struct Shared {
 /// Feed it compressed data with [`put_packet`](Decoder::put_packet) and
 /// collect output with [`next_event`](Decoder::next_event), or use
 /// [`decode`](Decoder::decode) and [`flush`](Decoder::flush), which do both.
-/// MPP decodes on its own threads, so input and output are decoupled: a
-/// packet may produce no frames, or several.
+///
+/// Packets and frames don't correspond one to one. With frame splitting
+/// (the default; see [`DecoderBuilder::split_frames`]), a packet may hold
+/// part of a frame or several frames. For streams with B-frames, the
+/// decoder holds frames back until it's their turn to be displayed (unless
+/// you set [`DecoderBuilder::fast_output`]). And MPP decodes on its own
+/// threads, so a frame may not be ready until after you've passed in later
+/// packets. So a packet may produce no frames, or several; `flush` collects
+/// whatever remains at the end of the stream.
 ///
 /// To feed and drain the decoder from different threads, use
 /// [`split`](Decoder::split).
@@ -273,6 +280,9 @@ impl Decoder {
     /// Feed `packet` to the decoder, passing every event produced meanwhile
     /// to `on_event`.
     ///
+    /// `decode` calls `on_event` itself, on the calling thread, before it
+    /// returns; MPP's threads never call it.
+    ///
     /// This waits for room in the input queue if necessary, and returns once
     /// the packet is accepted and no more output is ready. If `on_event`
     /// returns an error, `decode` stops and returns it. If the decoder makes
@@ -308,7 +318,8 @@ impl Decoder {
     /// Signal the end of the stream, and pass every remaining event to
     /// `on_event`, ending with [`DecoderEvent::Eos`].
     ///
-    /// Like [`decode`](Decoder::decode), this gives up if the decoder makes
+    /// Like [`decode`](Decoder::decode), this calls `on_event` only on the
+    /// calling thread, before it returns, and gives up if the decoder makes
     /// no progress for five seconds.
     pub fn flush<F>(&mut self, mut on_event: F) -> Result<()>
     where
