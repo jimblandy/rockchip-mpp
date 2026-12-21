@@ -102,8 +102,9 @@
 //!   duplicates, closes, or merely borrows an imported file descriptor
 //!   depends on the allocator, and imported buffers stay cached in MPP's
 //!   groups indefinitely. Instead, allocate buffers here and export their
-//!   descriptors ([`Buffer::fd`]) to other devices: a V4L2 camera can
-//!   capture into them with `V4L2_MEMORY_DMABUF`.
+//!   descriptors to other devices (`Buffer` implements
+//!   [`AsFd`](std::os::fd::AsFd)): a V4L2 camera can capture into them with
+//!   `V4L2_MEMORY_DMABUF`.
 //!
 //! - **Per-frame encoder metadata**: regions of interest, OSD overlays,
 //!   user data SEI, and long-term reference control. These are passed as

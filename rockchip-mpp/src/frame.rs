@@ -18,7 +18,7 @@ use std::os::fd::BorrowedFd;
 ///
 /// The pixel data is read-only. Read it with [`data`](DecodedFrame::data) or
 /// [`plane`](DecodedFrame::plane); pass it to other hardware with
-/// [`fd`](DecodedFrame::fd); or hand it straight to an
+/// [`buffer_fd`](DecodedFrame::buffer_fd); or hand it straight to an
 /// [`Encoder`](crate::Encoder) to transcode without copying.
 pub struct DecodedFrame {
     raw: sys::MppFrame,
@@ -247,8 +247,11 @@ impl DecodedFrame {
     /// Return the dmabuf file descriptor for the frame's buffer.
     ///
     /// Use this to import the frame into DRM/KMS, EGL, Vulkan, V4L2 or RGA
-    /// without copying. The descriptor stays valid while `self` exists.
-    pub fn fd(&self) -> Option<BorrowedFd<'_>> {
+    /// without copying. The descriptor alone doesn't describe the picture:
+    /// importers also need its [`format`](Self::format), strides, and
+    /// dimensions. The descriptor stays valid while `self` exists; for a
+    /// handle that can outlive the frame, use [`buffer`](Self::buffer).
+    pub fn buffer_fd(&self) -> BorrowedFd<'_> {
         // SAFETY: the frame owns a reference to the buffer for `'_`.
         unsafe { raw_borrowed_fd(self.raw_buffer()) }
     }

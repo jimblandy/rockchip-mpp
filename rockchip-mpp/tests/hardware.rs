@@ -8,6 +8,7 @@ use rockchip_mpp::{
     Buffer, BufferGroup, CodingType, DecodedFrame, Decoder, DecoderEvent, Encoder, EncoderConfig,
     Error, HeaderMode, InputFrame, JpegDecoder, Packet, PixelFormat, RateControl, Timeout,
 };
+use std::os::fd::{AsFd, AsRawFd};
 use std::time::Duration;
 
 const W: u32 = 640;
@@ -286,8 +287,8 @@ fn frames_outlive_decoder() {
     assert_eq!(frames.len(), 10);
     for (n, f) in frames.iter().enumerate() {
         assert!(psnr(f, n as u32) > 35.0);
-        assert!(f.fd().is_some());
         let shared = f.buffer();
+        assert_eq!(f.buffer_fd().as_raw_fd(), shared.as_fd().as_raw_fd());
         assert!(shared.size() >= (W * H * 3 / 2) as usize);
         assert_eq!(&shared.map().unwrap()[..16], &f.data().unwrap()[..16]);
     }
@@ -441,7 +442,13 @@ fn buffer_group_limit_and_sharing() {
     let mut a = group.alloc(4096).unwrap();
     a.write(0, b"hello").unwrap();
     assert!(a.write(4095, b"xy").is_err());
+
+    // The descriptor is a dmabuf, and sharing the buffer keeps it.
+    let fd = a.as_fd().as_raw_fd();
+    let target = std::fs::read_link(format!("/proc/self/fd/{fd}")).unwrap();
+    assert!(target.to_string_lossy().contains("dmabuf"), "{target:?}");
     let shared = a.into_shared();
+    assert_eq!(shared.as_fd().as_raw_fd(), fd);
     let clone = shared.clone();
     assert_eq!(&clone.map().unwrap()[..5], b"hello");
     drop(shared);

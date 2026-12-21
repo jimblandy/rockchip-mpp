@@ -21,7 +21,7 @@
 
 use crate::error::{Error, Result, check};
 use rockchip_mpp_sys as sys;
-use std::os::fd::{BorrowedFd, RawFd};
+use std::os::fd::{AsFd, BorrowedFd, RawFd};
 use std::ptr::{self, NonNull};
 use std::sync::Mutex;
 
@@ -271,11 +271,15 @@ pub(crate) unsafe fn raw_bytes(raw: sys::MppBuffer) -> Result<NonNull<[u8]>> {
 /// # Safety
 ///
 /// Callers must own a reference to the buffer for `'a`.
-pub(crate) unsafe fn raw_borrowed_fd<'a>(raw: sys::MppBuffer) -> Option<BorrowedFd<'a>> {
+pub(crate) unsafe fn raw_borrowed_fd<'a>(raw: sys::MppBuffer) -> BorrowedFd<'a> {
     let fd = unsafe { raw_fd(raw) };
+    // Every buffer this crate can obtain comes from a dmabuf allocator, so
+    // a negative descriptor would be a bug in MPP or in this crate. (MPP's
+    // malloc-based allocator can't allocate, and this crate never imports.)
+    assert!(fd >= 0, "MPP buffer has no file descriptor");
     // SAFETY: MPP keeps the descriptor open as long as the buffer exists, and
     // the caller promises a reference for `'a`.
-    (fd >= 0).then(|| unsafe { BorrowedFd::borrow_raw(fd) })
+    unsafe { BorrowedFd::borrow_raw(fd) }
 }
 
 /// A DMA buffer owned exclusively by this handle.
@@ -284,6 +288,11 @@ pub(crate) unsafe fn raw_borrowed_fd<'a>(raw: sys::MppBuffer) -> Option<Borrowed
 /// [`map_mut`](Buffer::map_mut). Pass it to
 /// [`Encoder::encode`](crate::Encoder::encode) to encode its contents, or
 /// convert it into a [`SharedBuffer`] to share it.
+///
+/// `Buffer` implements [`AsFd`], providing the buffer's dmabuf file
+/// descriptor, so you can pass a `&Buffer` to APIs that import dmabufs. The
+/// descriptor stays open as long as the buffer exists; use
+/// [`BorrowedFd::try_clone_to_owned`] to keep it longer.
 #[derive(Debug)]
 pub struct Buffer {
     raw: sys::MppBuffer,
@@ -318,15 +327,6 @@ impl Buffer {
     pub fn size(&self) -> usize {
         // SAFETY: we own a reference.
         unsafe { raw_size(self.raw) }
-    }
-
-    /// Return the buffer's dmabuf file descriptor.
-    ///
-    /// The descriptor stays open as long as the buffer exists. Use
-    /// [`BorrowedFd::try_clone_to_owned`] to keep it longer.
-    pub fn fd(&self) -> Option<BorrowedFd<'_>> {
-        // SAFETY: we own a reference for the lifetime of `&self`.
-        unsafe { raw_borrowed_fd(self.raw) }
     }
 
     /// Map the buffer for reading.
@@ -384,6 +384,13 @@ impl Buffer {
     }
 }
 
+impl AsFd for Buffer {
+    fn as_fd(&self) -> BorrowedFd<'_> {
+        // SAFETY: we own a reference for the lifetime of `&self`.
+        unsafe { raw_borrowed_fd(self.raw) }
+    }
+}
+
 impl Drop for Buffer {
     fn drop(&mut self) {
         // SAFETY: we own one reference.
@@ -398,6 +405,8 @@ impl Drop for Buffer {
 /// Cloning a `SharedBuffer` adds a reference to the same buffer. The buffer
 /// returns to its group when the last reference, held by Rust or by MPP, is
 /// released.
+///
+/// Like [`Buffer`], `SharedBuffer` implements [`AsFd`].
 #[derive(Debug)]
 pub struct SharedBuffer {
     raw: sys::MppBuffer,
@@ -434,12 +443,6 @@ impl SharedBuffer {
         unsafe { raw_size(self.raw) }
     }
 
-    /// Return the buffer's dmabuf file descriptor. See [`Buffer::fd`].
-    pub fn fd(&self) -> Option<BorrowedFd<'_>> {
-        // SAFETY: we own a reference for the lifetime of `&self`.
-        unsafe { raw_borrowed_fd(self.raw) }
-    }
-
     /// Map the buffer for reading.
     ///
     /// Fails if MPP can't map the buffer, or the kernel can't prepare the
@@ -454,6 +457,13 @@ impl Clone for SharedBuffer {
     fn clone(&self) -> Self {
         // SAFETY: we own a reference, so the buffer is alive.
         unsafe { SharedBuffer::from_raw_borrowed(self.raw) }
+    }
+}
+
+impl AsFd for SharedBuffer {
+    fn as_fd(&self) -> BorrowedFd<'_> {
+        // SAFETY: we own a reference for the lifetime of `&self`.
+        unsafe { raw_borrowed_fd(self.raw) }
     }
 }
 
