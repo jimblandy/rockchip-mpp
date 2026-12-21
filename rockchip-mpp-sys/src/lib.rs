@@ -5,6 +5,9 @@
 //! frames, packets, buffers, metadata, tasks, and the encoder and decoder
 //! configuration objects. Regenerate them with `tools/gen-bindings.sh`.
 //!
+//! The bindings omit the headers' comments; see the headers themselves, or
+//! the `rockchip-mpp` crate, for documentation.
+//!
 //! Most users want the safe wrapper in the `rockchip-mpp` crate instead.
 //!
 //! # Macros
@@ -24,7 +27,5 @@
 #![no_std]
 #![allow(non_upper_case_globals, non_camel_case_types, non_snake_case)]
 #![allow(clippy::all, unsafe_op_in_unsafe_fn)]
-// MPP's Doxygen comments aren't valid rustdoc.
-#![allow(rustdoc::all)]
 
 include!("bindings.rs");

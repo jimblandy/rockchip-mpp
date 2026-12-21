@@ -75,61 +75,34 @@ pub type RK_S8 = ::core::ffi::c_schar;
 pub type RK_S16 = ::core::ffi::c_short;
 pub type RK_S32 = ::core::ffi::c_int;
 pub type RK_S64 = ::core::ffi::c_longlong;
-#[doc = "< decoder"]
 pub const MPP_CTX_DEC: MppCtxType = 0;
-#[doc = "< encoder"]
 pub const MPP_CTX_ENC: MppCtxType = 1;
-#[doc = "< isp"]
 pub const MPP_CTX_ISP: MppCtxType = 2;
-#[doc = "< undefined"]
 pub const MPP_CTX_BUTT: MppCtxType = 3;
-#[doc = " @ingroup rk_mpi\n @brief The type of mpp context\n @details This type is used when calling mpp_init(), which including decoder,\n          encoder and Image Signal Process(ISP). So far decoder and encoder\n          are supported perfectly, and ISP will be supported in the future."]
 pub type MppCtxType = ::core::ffi::c_uint;
-#[doc = "< Value when coding is N/A"]
 pub const MPP_VIDEO_CodingUnused: MppCodingType = 0;
-#[doc = "< Autodetection of coding type"]
 pub const MPP_VIDEO_CodingAutoDetect: MppCodingType = 1;
-#[doc = "< AKA: H.262"]
 pub const MPP_VIDEO_CodingMPEG2: MppCodingType = 2;
-#[doc = "< H.263"]
 pub const MPP_VIDEO_CodingH263: MppCodingType = 3;
-#[doc = "< MPEG-4"]
 pub const MPP_VIDEO_CodingMPEG4: MppCodingType = 4;
-#[doc = "< Windows Media Video (WMV1,WMV2,WMV3)"]
 pub const MPP_VIDEO_CodingWMV: MppCodingType = 5;
-#[doc = "< all versions of Real Video"]
 pub const MPP_VIDEO_CodingRV: MppCodingType = 6;
-#[doc = "< H.264/AVC"]
 pub const MPP_VIDEO_CodingAVC: MppCodingType = 7;
-#[doc = "< Motion JPEG"]
 pub const MPP_VIDEO_CodingMJPEG: MppCodingType = 8;
-#[doc = "< VP8"]
 pub const MPP_VIDEO_CodingVP8: MppCodingType = 9;
-#[doc = "< VP9"]
 pub const MPP_VIDEO_CodingVP9: MppCodingType = 10;
-#[doc = "< Windows Media Video (WMV1,WMV2,WMV3)"]
 pub const MPP_VIDEO_CodingVC1: MppCodingType = 16777216;
-#[doc = "< Sorenson H.263"]
 pub const MPP_VIDEO_CodingFLV1: MppCodingType = 16777217;
-#[doc = "< DIVX3"]
 pub const MPP_VIDEO_CodingDIVX3: MppCodingType = 16777218;
 pub const MPP_VIDEO_CodingVP6: MppCodingType = 16777219;
-#[doc = "< H.265/HEVC"]
 pub const MPP_VIDEO_CodingHEVC: MppCodingType = 16777220;
-#[doc = "< AVS+"]
 pub const MPP_VIDEO_CodingAVSPLUS: MppCodingType = 16777221;
-#[doc = "< AVS profile=0x20"]
 pub const MPP_VIDEO_CodingAVS: MppCodingType = 16777222;
-#[doc = "< AVS2"]
 pub const MPP_VIDEO_CodingAVS2: MppCodingType = 16777223;
-#[doc = "< av1"]
 pub const MPP_VIDEO_CodingAV1: MppCodingType = 16777224;
-#[doc = "< Reserved region for introducing Khronos Standard Extensions"]
 pub const MPP_VIDEO_CodingKhronosExtensions: MppCodingType = 1862270976;
-#[doc = "< Reserved region for introducing Vendor Extensions"]
 pub const MPP_VIDEO_CodingVendorStartUnused: MppCodingType = 2130706432;
 pub const MPP_VIDEO_CodingMax: MppCodingType = 2147483647;
-#[doc = " @ingroup rk_mpi\n @brief Enumeration used to define the possible video compression codings.\n        sync with the omx_video.h\n\n @note  This essentially refers to file extensions. If the coding is\n        being used to specify the ENCODE type, then additional work\n        must be done to configure the exact flavor of the compression\n        to be used.  For decode cases where the user application can\n        not differentiate between MPEG-4 and H.264 bit streams, it is\n        up to the codec to handle this."]
 pub type MppCodingType = ::core::ffi::c_uint;
 pub type MppCtx = *mut ::core::ffi::c_void;
 pub type MppParam = *mut ::core::ffi::c_void;
@@ -477,7 +450,6 @@ unsafe extern "C" {
     ) -> MPP_RET;
 }
 unsafe extern "C" {
-    #[doc = " @brief MppBuffer cache operation function\n @param buffer The MppBuffer to run the cache operation\n @param ro for readonly option\n @param offset partial sync data start offset\n @param length partial sync data length"]
     pub fn mpp_buffer_sync_begin_f(
         buffer: MppBuffer,
         ro: RK_S32,
@@ -844,11 +816,8 @@ unsafe extern "C" {
     ) -> MPP_RET;
 }
 pub const MPP_FRAME_RANGE_UNSPECIFIED: MppFrameColorRange = 0;
-#[doc = "< the normal 219*2^(n-8) \"MPEG\" YUV ranges"]
 pub const MPP_FRAME_RANGE_MPEG: MppFrameColorRange = 1;
-#[doc = "< the normal     2^n-1   \"JPEG\" YUV ranges"]
 pub const MPP_FRAME_RANGE_JPEG: MppFrameColorRange = 2;
-#[doc = "< Not part of ABI"]
 pub const MPP_FRAME_RANGE_NB: MppFrameColorRange = 3;
 pub type MppFrameColorRange = ::core::ffi::c_uint;
 pub const MPP_FRAME_CHROMA_DOWN_SAMPLE_MODE_NONE: MppFrameChromaDownSampleMode = 0;
@@ -865,111 +834,66 @@ pub const MPP_FRAME_VIDEO_FMT_RESERVED0: MppFrameVideoFormat = 6;
 pub const MPP_FRAME_VIDEO_FMT_RESERVED1: MppFrameVideoFormat = 7;
 pub type MppFrameVideoFormat = ::core::ffi::c_uint;
 pub const MPP_FRAME_PRI_RESERVED0: MppFrameColorPrimaries = 0;
-#[doc = "< also ITU-R BT1361 / IEC 61966-2-4 / SMPTE RP177 Annex B"]
 pub const MPP_FRAME_PRI_BT709: MppFrameColorPrimaries = 1;
 pub const MPP_FRAME_PRI_UNSPECIFIED: MppFrameColorPrimaries = 2;
 pub const MPP_FRAME_PRI_RESERVED: MppFrameColorPrimaries = 3;
-#[doc = "< also FCC Title 47 Code of Federal Regulations 73.682 (a)(20)"]
 pub const MPP_FRAME_PRI_BT470M: MppFrameColorPrimaries = 4;
-#[doc = "< also ITU-R BT601-6 625 / ITU-R BT1358 625 / ITU-R BT1700 625 PAL & SECAM"]
 pub const MPP_FRAME_PRI_BT470BG: MppFrameColorPrimaries = 5;
-#[doc = "< also ITU-R BT601-6 525 / ITU-R BT1358 525 / ITU-R BT1700 NTSC/SMPTE ST 170 (2004)"]
 pub const MPP_FRAME_PRI_SMPTE170M: MppFrameColorPrimaries = 6;
-#[doc = "< functionally identical to above/SMPTE ST 240"]
 pub const MPP_FRAME_PRI_SMPTE240M: MppFrameColorPrimaries = 7;
-#[doc = "< colour filters using Illuminant C"]
 pub const MPP_FRAME_PRI_FILM: MppFrameColorPrimaries = 8;
-#[doc = "< ITU-R BT2020 / ITU-R BT.2100-2"]
 pub const MPP_FRAME_PRI_BT2020: MppFrameColorPrimaries = 9;
-#[doc = "< SMPTE ST 428-1 (CIE 1931 XYZ)"]
 pub const MPP_FRAME_PRI_SMPTEST428_1: MppFrameColorPrimaries = 10;
-#[doc = "< SMPTE ST 431-2 (2011) / DCI P3"]
 pub const MPP_FRAME_PRI_SMPTE431: MppFrameColorPrimaries = 11;
-#[doc = "< SMPTE ST 432-1 (2010) / P3 D65 / Display P3"]
 pub const MPP_FRAME_PRI_SMPTE432: MppFrameColorPrimaries = 12;
-#[doc = "< JEDEC P22 phosphors"]
 pub const MPP_FRAME_PRI_JEDEC_P22: MppFrameColorPrimaries = 22;
-#[doc = "< Not part of ABI"]
 pub const MPP_FRAME_PRI_NB: MppFrameColorPrimaries = 23;
 pub type MppFrameColorPrimaries = ::core::ffi::c_uint;
 pub const MPP_FRAME_TRC_RESERVED0: MppFrameColorTransferCharacteristic = 0;
-#[doc = "< also ITU-R BT1361"]
 pub const MPP_FRAME_TRC_BT709: MppFrameColorTransferCharacteristic = 1;
 pub const MPP_FRAME_TRC_UNSPECIFIED: MppFrameColorTransferCharacteristic = 2;
 pub const MPP_FRAME_TRC_RESERVED: MppFrameColorTransferCharacteristic = 3;
-#[doc = "< also ITU-R BT470M / ITU-R BT1700 625 PAL & SECAM"]
 pub const MPP_FRAME_TRC_GAMMA22: MppFrameColorTransferCharacteristic = 4;
-#[doc = "< also ITU-R BT470BG"]
 pub const MPP_FRAME_TRC_GAMMA28: MppFrameColorTransferCharacteristic = 5;
-#[doc = "< also ITU-R BT601-6 525 or 625 / ITU-R BT1358 525 or 625 / ITU-R BT1700 NTSC"]
 pub const MPP_FRAME_TRC_SMPTE170M: MppFrameColorTransferCharacteristic = 6;
 pub const MPP_FRAME_TRC_SMPTE240M: MppFrameColorTransferCharacteristic = 7;
-#[doc = "< \"Linear transfer characteristics\""]
 pub const MPP_FRAME_TRC_LINEAR: MppFrameColorTransferCharacteristic = 8;
-#[doc = "< \"Logarithmic transfer characteristic (100:1 range)\""]
 pub const MPP_FRAME_TRC_LOG: MppFrameColorTransferCharacteristic = 9;
-#[doc = "< \"Logarithmic transfer characteristic (100 * Sqrt(10) : 1 range)\""]
 pub const MPP_FRAME_TRC_LOG_SQRT: MppFrameColorTransferCharacteristic = 10;
-#[doc = "< IEC 61966-2-4"]
 pub const MPP_FRAME_TRC_IEC61966_2_4: MppFrameColorTransferCharacteristic = 11;
-#[doc = "< ITU-R BT1361 Extended Colour Gamut"]
 pub const MPP_FRAME_TRC_BT1361_ECG: MppFrameColorTransferCharacteristic = 12;
-#[doc = "< IEC 61966-2-1 (sRGB or sYCC)"]
 pub const MPP_FRAME_TRC_IEC61966_2_1: MppFrameColorTransferCharacteristic = 13;
-#[doc = "< ITU-R BT2020 for 10 bit system"]
 pub const MPP_FRAME_TRC_BT2020_10: MppFrameColorTransferCharacteristic = 14;
-#[doc = "< ITU-R BT2020 for 12 bit system"]
 pub const MPP_FRAME_TRC_BT2020_12: MppFrameColorTransferCharacteristic = 15;
-#[doc = "< SMPTE ST 2084 for 10-, 12-, 14- and 16-bit systems"]
 pub const MPP_FRAME_TRC_SMPTEST2084: MppFrameColorTransferCharacteristic = 16;
-#[doc = "< SMPTE ST 428-1"]
 pub const MPP_FRAME_TRC_SMPTEST428_1: MppFrameColorTransferCharacteristic = 17;
-#[doc = "< ARIB STD-B67, known as \"Hybrid log-gamma\""]
 pub const MPP_FRAME_TRC_ARIB_STD_B67: MppFrameColorTransferCharacteristic = 18;
-#[doc = "< Not part of ABI"]
 pub const MPP_FRAME_TRC_NB: MppFrameColorTransferCharacteristic = 19;
 pub type MppFrameColorTransferCharacteristic = ::core::ffi::c_uint;
-#[doc = "< order of coefficients is actually GBR, also IEC 61966-2-1 (sRGB)"]
 pub const MPP_FRAME_SPC_RGB: MppFrameColorSpace = 0;
-#[doc = "< also ITU-R BT1361 / IEC 61966-2-4 xvYCC709 / SMPTE RP177 Annex B"]
 pub const MPP_FRAME_SPC_BT709: MppFrameColorSpace = 1;
 pub const MPP_FRAME_SPC_UNSPECIFIED: MppFrameColorSpace = 2;
 pub const MPP_FRAME_SPC_RESERVED: MppFrameColorSpace = 3;
-#[doc = "< FCC Title 47 Code of Federal Regulations 73.682 (a)(20)"]
 pub const MPP_FRAME_SPC_FCC: MppFrameColorSpace = 4;
-#[doc = "< also ITU-R BT601-6 625 / ITU-R BT1358 625 / ITU-R BT1700 625 PAL & SECAM / IEC 61966-2-4 xvYCC601"]
 pub const MPP_FRAME_SPC_BT470BG: MppFrameColorSpace = 5;
-#[doc = "< also ITU-R BT601-6 525 / ITU-R BT1358 525 / ITU-R BT1700 NTSC / functionally identical to above"]
 pub const MPP_FRAME_SPC_SMPTE170M: MppFrameColorSpace = 6;
 pub const MPP_FRAME_SPC_SMPTE240M: MppFrameColorSpace = 7;
-#[doc = "< Used by Dirac / VC-2 and H.264 FRext, see ITU-T SG16"]
 pub const MPP_FRAME_SPC_YCOCG: MppFrameColorSpace = 8;
-#[doc = "< ITU-R BT2020 non-constant luminance system"]
 pub const MPP_FRAME_SPC_BT2020_NCL: MppFrameColorSpace = 9;
-#[doc = "< ITU-R BT2020 constant luminance system"]
 pub const MPP_FRAME_SPC_BT2020_CL: MppFrameColorSpace = 10;
-#[doc = "< SMPTE 2085, Y'D'zD'x"]
 pub const MPP_FRAME_SPC_SMPTE2085: MppFrameColorSpace = 11;
-#[doc = "< Chromaticity-derived non-constant luminance system"]
 pub const MPP_FRAME_SPC_CHROMA_DERIVED_NCL: MppFrameColorSpace = 12;
-#[doc = "< Chromaticity-derived constant luminance system"]
 pub const MPP_FRAME_SPC_CHROMA_DERIVED_CL: MppFrameColorSpace = 13;
-#[doc = "< ITU-R BT.2100-0, ICtCp"]
 pub const MPP_FRAME_SPC_ICTCP: MppFrameColorSpace = 14;
-#[doc = "< Not part of ABI"]
 pub const MPP_FRAME_SPC_NB: MppFrameColorSpace = 15;
 pub type MppFrameColorSpace = ::core::ffi::c_uint;
 pub const MPP_CHROMA_LOC_UNSPECIFIED: MppFrameChromaLocation = 0;
-#[doc = "< mpeg2/4 4:2:0, h264 default for 4:2:0"]
 pub const MPP_CHROMA_LOC_LEFT: MppFrameChromaLocation = 1;
-#[doc = "< mpeg1 4:2:0, jpeg 4:2:0, h263 4:2:0"]
 pub const MPP_CHROMA_LOC_CENTER: MppFrameChromaLocation = 2;
-#[doc = "< ITU-R 601, SMPTE 274M 296M S314M(DV 4:1:1), mpeg2 4:2:2"]
 pub const MPP_CHROMA_LOC_TOPLEFT: MppFrameChromaLocation = 3;
 pub const MPP_CHROMA_LOC_TOP: MppFrameChromaLocation = 4;
 pub const MPP_CHROMA_LOC_BOTTOMLEFT: MppFrameChromaLocation = 5;
 pub const MPP_CHROMA_LOC_BOTTOM: MppFrameChromaLocation = 6;
-#[doc = "< Not part of ABI"]
 pub const MPP_CHROMA_LOC_NB: MppFrameChromaLocation = 7;
 pub type MppFrameChromaLocation = ::core::ffi::c_uint;
 pub const MPP_CHROMA_UNSPECIFIED: MppFrameChromaFormat = 0;
@@ -984,7 +908,6 @@ pub type MppFrameChromaFormat = ::core::ffi::c_uint;
 pub const MPP_FMT_YUV420SP: MppFrameFormat = 0;
 pub const MPP_FMT_YUV420SP_10BIT: MppFrameFormat = 1;
 pub const MPP_FMT_YUV422SP: MppFrameFormat = 2;
-#[doc = "< Not part of ABI"]
 pub const MPP_FMT_YUV422SP_10BIT: MppFrameFormat = 3;
 pub const MPP_FMT_YUV420P: MppFrameFormat = 4;
 pub const MPP_FMT_YUV420SP_VU: MppFrameFormat = 5;
@@ -1030,13 +953,10 @@ pub const MPP_FMT_TILE4X4: MppFmtLayout_e = 4;
 pub const MPP_FMT_BUT: MppFmtLayout_e = 5;
 pub type MppFmtLayout_e = ::core::ffi::c_uint;
 pub use self::MppFmtLayout_e as MppFmtLayout;
-#[doc = " Rational number (pair of numerator and denominator)."]
 #[repr(C)]
 #[derive(Debug, Copy, Clone)]
 pub struct MppFrameRational {
-    #[doc = "< Numerator"]
     pub num: RK_S32,
-    #[doc = "< Denominator"]
     pub den: RK_S32,
 }
 #[repr(C)]
@@ -1692,86 +1612,62 @@ unsafe extern "C" {
         buffer: *mut MppBuffer,
     ) -> MPP_RET;
 }
-#[doc = " @ingroup rk_mpi\n @brief MPP main work function set\n @details all api function are seperated into two sets: data io api set\n          and control api set\n\n (1). the data api set is for data input/output flow including:\n\n (1.1) simple data api set:\n\n decode   : both send video stream packet to decoder and get video frame from\n            decoder at the same time.\n\n encode   : both send video frame to encoder and get encoded video stream from\n            encoder at the same time.\n\n decode_put_packet: send video stream packet to decoder only, async interface\n\n decode_get_frame : get video frame from decoder only, async interface\n\n encode_put_frame : send video frame to encoder only, async interface\n\n encode_get_packet: get encoded video packet from encoder only, async interface\n\n (1.2) advanced task api set:\n\n poll     : poll port for dequeue\n\n dequeue  : pop a task from mpp task queue\n\n enqueue  : push a task to mpp task queue\n\n (2). the control api set is for mpp context control including:\n\n control  : similiar to ioctl in kernel driver, setup or get mpp internal parameter\n\n reset    : clear all data in mpp context, discard all packet and frame,\n            reset all components to initialized status"]
 #[repr(C)]
 #[derive(Debug, Copy, Clone)]
 pub struct MppApi_t {
-    #[doc = " @brief size of struct MppApi"]
     pub size: RK_U32,
-    #[doc = " @brief mpp api version, generated by Git"]
     pub version: RK_U32,
-    #[doc = " @brief both send video stream packet to decoder and get video frame from\n        decoder at the same time\n @param[in] ctx The context of mpp, created by mpp_create() and initiated\n                by mpp_init().\n @param[in] packet The input video stream, its usage can refer mpp_packet.h.\n @param[out] frame The output picture, its usage can refer mpp_frame.h.\n @return 0 and positive for success, negative for failure. The return\n         value is an error code. For details, please refer mpp_err.h."]
     pub decode: ::core::option::Option<
         unsafe extern "C" fn(ctx: MppCtx, packet: MppPacket, frame: *mut MppFrame) -> MPP_RET,
     >,
-    #[doc = " @brief send video stream packet to decoder only, async interface\n @param[in] ctx The context of mpp, created by mpp_create() and initiated\n                by mpp_init().\n @param[in] packet The input video stream, its usage can refer mpp_packet.h.\n @return 0 and positive for success, negative for failure. The return\n         value is an error code. For details, please refer mpp_err.h."]
     pub decode_put_packet:
         ::core::option::Option<unsafe extern "C" fn(ctx: MppCtx, packet: MppPacket) -> MPP_RET>,
-    #[doc = " @brief get video frame from decoder only, async interface\n @param[in] ctx The context of mpp, created by mpp_create() and initiated\n                by mpp_init().\n @param[out] frame The output picture, its usage can refer mpp_frame.h.\n @return 0 and positive for success, negative for failure. The return\n         value is an error code. For details, please refer mpp_err.h."]
     pub decode_get_frame:
         ::core::option::Option<unsafe extern "C" fn(ctx: MppCtx, frame: *mut MppFrame) -> MPP_RET>,
-    #[doc = " @brief both send video frame to encoder and get encoded video stream from\n        encoder at the same time\n @param[in] ctx The context of mpp, created by mpp_create() and initiated\n                by mpp_init().\n @param[in] frame The input video data, its usage can refer mpp_frame.h.\n @param[out] packet The output compressed data, its usage can refer mpp_packet.h.\n @return 0 and positive for success, negative for failure. The return\n         value is an error code. For details, please refer mpp_err.h."]
     pub encode: ::core::option::Option<
         unsafe extern "C" fn(ctx: MppCtx, frame: MppFrame, packet: *mut MppPacket) -> MPP_RET,
     >,
-    #[doc = " @brief send video frame to encoder only, async interface\n @param[in] ctx The context of mpp, created by mpp_create() and initiated\n                by mpp_init().\n @param[in] frame The input video data, its usage can refer mpp_frame.h.\n @return 0 and positive for success, negative for failure. The return\n         value is an error code. For details, please refer mpp_err.h."]
     pub encode_put_frame:
         ::core::option::Option<unsafe extern "C" fn(ctx: MppCtx, frame: MppFrame) -> MPP_RET>,
-    #[doc = " @brief get encoded video packet from encoder only, async interface\n @param[in] ctx The context of mpp, created by mpp_create() and initiated\n                by mpp_init().\n @param[out] packet The output compressed data, its usage can refer mpp_packet.h.\n @return 0 and positive for success, negative for failure. The return\n         value is an error code. For details, please refer mpp_err.h."]
     pub encode_get_packet: ::core::option::Option<
         unsafe extern "C" fn(ctx: MppCtx, packet: *mut MppPacket) -> MPP_RET,
     >,
-    #[doc = " @brief ISP interface, will be supported in the future."]
     pub isp: ::core::option::Option<
         unsafe extern "C" fn(ctx: MppCtx, dst: MppFrame, src: MppFrame) -> MPP_RET,
     >,
-    #[doc = " @brief ISP interface, will be supported in the future."]
     pub isp_put_frame:
         ::core::option::Option<unsafe extern "C" fn(ctx: MppCtx, frame: MppFrame) -> MPP_RET>,
-    #[doc = " @brief ISP interface, will be supported in the future."]
     pub isp_get_frame:
         ::core::option::Option<unsafe extern "C" fn(ctx: MppCtx, frame: *mut MppFrame) -> MPP_RET>,
-    #[doc = " @brief poll port for dequeue\n @param[in] ctx The context of mpp, created by mpp_create() and initiated\n                by mpp_init().\n @param[in] type input port or output port which are both for data transaction\n @param[in] timeout mpp poll type, its usage can refer mpp_task.h.\n @return 0 and positive for success, negative for failure. The return\n         value is an error code. For details, please refer mpp_err.h."]
     pub poll: ::core::option::Option<
         unsafe extern "C" fn(ctx: MppCtx, type_: MppPortType, timeout: MppPollType) -> MPP_RET,
     >,
-    #[doc = " @brief dequeue MppTask, pop a task from mpp task queue\n @param[in] ctx The context of mpp, created by mpp_create() and initiated\n                by mpp_init().\n @param[in] type input port or output port which are both for data transaction\n @param[out] task MppTask popped from mpp task queue, its usage can refer mpp_task.h.\n @return 0 and positive for success, negative for failure. The return\n         value is an error code. For details, please refer mpp_err.h."]
     pub dequeue: ::core::option::Option<
         unsafe extern "C" fn(ctx: MppCtx, type_: MppPortType, task: *mut MppTask) -> MPP_RET,
     >,
-    #[doc = " @brief enqueue MppTask, push a task to mpp task queue\n @param[in] ctx The context of mpp, created by mpp_create() and initiated\n                by mpp_init().\n @param[in] type input port or output port which are both for data transaction\n @param[in] task MppTask which is sent to mpp for process, its usage can refer mpp_task.h.\n @return 0 and positive for success, negative for failure. The return\n         value is an error code. For details, please refer mpp_err.h."]
     pub enqueue: ::core::option::Option<
         unsafe extern "C" fn(ctx: MppCtx, type_: MppPortType, task: MppTask) -> MPP_RET,
     >,
-    #[doc = " @brief discard all packet and frame, reset all component,\n        for both decoder and encoder\n @param[in] ctx The context of mpp, created by mpp_create() and initiated\n                by mpp_init().\n @return 0 for success, others for failure. The return value is an\n         error code. For details, please refer mpp_err.h."]
     pub reset: ::core::option::Option<unsafe extern "C" fn(ctx: MppCtx) -> MPP_RET>,
-    #[doc = " @brief control function for mpp property setting\n @param[in] ctx The context of mpp, created by mpp_create() and initiated\n                by mpp_init().\n @param[in] cmd The mpi command, its definition can refer rk_mpi_cmd.h.\n @param[in,out] param The mpi command parameter\n @return 0 for success, others for failure. The return value is an\n         error code. For details, please refer mpp_err.h."]
     pub control: ::core::option::Option<
         unsafe extern "C" fn(ctx: MppCtx, cmd: MpiCmd, param: MppParam) -> MPP_RET,
     >,
-    #[doc = " @brief The reserved segment, may be used in the future"]
     pub reserv: [RK_U32; 16usize],
 }
-#[doc = " @ingroup rk_mpi\n @brief MPP main work function set\n @details all api function are seperated into two sets: data io api set\n          and control api set\n\n (1). the data api set is for data input/output flow including:\n\n (1.1) simple data api set:\n\n decode   : both send video stream packet to decoder and get video frame from\n            decoder at the same time.\n\n encode   : both send video frame to encoder and get encoded video stream from\n            encoder at the same time.\n\n decode_put_packet: send video stream packet to decoder only, async interface\n\n decode_get_frame : get video frame from decoder only, async interface\n\n encode_put_frame : send video frame to encoder only, async interface\n\n encode_get_packet: get encoded video packet from encoder only, async interface\n\n (1.2) advanced task api set:\n\n poll     : poll port for dequeue\n\n dequeue  : pop a task from mpp task queue\n\n enqueue  : push a task to mpp task queue\n\n (2). the control api set is for mpp context control including:\n\n control  : similiar to ioctl in kernel driver, setup or get mpp internal parameter\n\n reset    : clear all data in mpp context, discard all packet and frame,\n            reset all components to initialized status"]
 pub type MppApi = MppApi_t;
 unsafe extern "C" {
-    #[doc = " @ingroup rk_mpi\n @brief Create empty context structure and mpi function pointers.\n        Use functions in MppApi to access mpp services.\n @param[in,out] ctx pointer of the mpp context, refer to MpiImpl_t.\n @param[in,out] mpi pointer of mpi function, refer to MppApi.\n @return 0 for success, others for failure. The return value is an\n         error code. For details, please refer mpp_err.h.\n @note This interface creates base flow context, all function calls\n       are based on it."]
     pub fn mpp_create(ctx: *mut MppCtx, mpi: *mut *mut MppApi) -> MPP_RET;
 }
 unsafe extern "C" {
-    #[doc = " @ingroup rk_mpi\n @brief Call after mpp_create to setup mpp type and video format.\n        This function will call internal context init function.\n @param[in] ctx The context of mpp, created by mpp_create().\n @param[in] type specify decoder or encoder, refer to MppCtxType.\n @param[in] coding specify video compression coding, refer to MppCodingType.\n @return 0 for success, others for failure. The return value is an\n         error code. For details, please refer mpp_err.h."]
     pub fn mpp_init(ctx: MppCtx, type_: MppCtxType, coding: MppCodingType) -> MPP_RET;
 }
 unsafe extern "C" {
-    #[doc = " @ingroup rk_mpi\n @brief Destroy mpp context and free both context and mpi structure,\n        it matches with mpp_init().\n @param[in] ctx The context of mpp, created by mpp_create().\n @return 0 for success, others for failure. The return value is an\n         error code. For details, please refer mpp_err.h."]
     pub fn mpp_destroy(ctx: MppCtx) -> MPP_RET;
 }
 unsafe extern "C" {
-    #[doc = " @ingroup rk_mpi\n @brief judge given format is supported or not by MPP.\n @param[in] type specify decoder or encoder, refer to MppCtxType.\n @param[in] coding specify video compression coding, refer to MppCodingType.\n @return 0 for support, -1 for unsupported."]
     pub fn mpp_check_support_format(type_: MppCtxType, coding: MppCodingType) -> MPP_RET;
 }
 unsafe extern "C" {
-    #[doc = " @ingroup rk_mpi\n @brief List all formats supported by MPP\n @param NULL no need to input parameter\n @return No return value. This function just prints format information supported\n         by MPP on standard output."]
     pub fn mpp_show_support_format();
 }
 unsafe extern "C" {

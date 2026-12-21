@@ -19,3 +19,14 @@ rockchip-mpp-sys/tools/gen-bindings.sh /path/to/mpp       # FFI bindings
 python3 rockchip-mpp/tools/gen-keys.py /path/to/mpp \
     > rockchip-mpp/src/keys.rs                            # typed config keys
 ```
+
+## License
+
+Licensed under either of
+
+- Apache License, Version 2.0 ([LICENSE-APACHE](LICENSE-APACHE) or
+  <https://www.apache.org/licenses/LICENSE-2.0>)
+- MIT license ([LICENSE-MIT](LICENSE-MIT) or
+  <https://opensource.org/licenses/MIT>)
+
+at your option.

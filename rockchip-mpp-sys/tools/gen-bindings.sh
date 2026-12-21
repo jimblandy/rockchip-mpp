@@ -13,6 +13,7 @@ bindgen "$HERE/wrapper.h" \
     --allowlist-var 'MPP_FRAME_.*|MPP_BUFFER_FLAGS_.*|MPP_BUFFER_TYPE_MASK|MPP_PACKET_FLAG_.*' \
     --rustified-enum 'NEVER' \
     --no-layout-tests \
+    --no-doc-comments \
     --use-core \
     --no-prepend-enum-name \
     --default-enum-style consts \
