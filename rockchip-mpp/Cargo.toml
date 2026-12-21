@@ -1,0 +1,16 @@
+[package]
+name = "rockchip-mpp"
+version = "0.1.0"
+description = "Safe Rust bindings to Rockchip's Media Process Platform: hardware video decoding and encoding on RK3588 and other Rockchip SoCs"
+keywords = ["rockchip", "mpp", "video", "decoder", "encoder"]
+categories = ["api-bindings", "multimedia::video", "multimedia::encoding"]
+readme = "README.md"
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+rockchip-mpp-sys = { path = "../rockchip-mpp-sys", version = "0.1.0" }
+
+[package.metadata.docs.rs]
+targets = ["aarch64-unknown-linux-gnu"]
