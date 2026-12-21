@@ -32,18 +32,40 @@ const CALLER: *const core::ffi::c_char = c"rockchip-mpp".as_ptr();
 /// that might map a buffer from more than one thread must hold this lock.
 static MAP_LOCK: Mutex<()> = Mutex::new(());
 
-/// The kernel allocator a [`BufferGroup`] uses.
+/// The kernel allocator a [`BufferGroup`] prefers.
+///
+/// Every buffer is a [dma-buf], whichever allocator provides it. Each
+/// variant sets the order in which MPP tries the allocators, but MPP puts
+/// [DMA-BUF heaps] first for all of them. So whenever the kernel provides
+/// DMA-BUF heaps (`/dev/dma_heap`), all three variants allocate from them,
+/// choosing a heap according to the group's [`BufferFlags`]. The variants
+/// differ only on kernels without DMA-BUF heaps.
+///
+/// [dma-buf]: https://docs.kernel.org/driver-api/dma-buf.html
+/// [DMA-BUF heaps]: https://docs.kernel.org/userspace-api/dma-buf-heaps.html
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 #[non_exhaustive]
 pub enum BufferType {
-    /// Let MPP choose. MPP treats this as ION and substitutes whichever
-    /// allocator the kernel actually provides (usually DMA heaps or DRM on
-    /// current kernels).
+    /// Try DMA-BUF heaps, then ION, then DRM.
+    ///
+    /// This is MPP's `MPP_BUFFER_TYPE_ION`. [ION] was Android's buffer
+    /// allocator before DMA-BUF heaps replaced it; mainline Linux removed it
+    /// in version 5.11, but some older vendor kernels still provide it.
+    ///
+    /// [ION]: https://lwn.net/Articles/480055/
     #[default]
     Auto,
-    /// The DRM allocator (`/dev/dri/card*`).
+    /// Try DMA-BUF heaps, then DRM, then ION.
+    ///
+    /// The DRM allocator creates [dumb buffers] on `/dev/dri/renderD128` or
+    /// `/dev/dri/card0`, and exports them as dma-bufs with [PRIME].
+    ///
+    /// [dumb buffers]: https://docs.kernel.org/gpu/drm-kms.html#dumb-buffer-objects
+    /// [PRIME]: https://docs.kernel.org/gpu/drm-mm.html#prime-buffer-sharing
     Drm,
-    /// Linux DMA heaps (`/dev/dma_heap/*`).
+    /// Try [DMA-BUF heaps], then DRM, then ION.
+    ///
+    /// [DMA-BUF heaps]: https://docs.kernel.org/userspace-api/dma-buf-heaps.html
     DmaHeap,
 }
 
@@ -133,6 +155,14 @@ impl BufferGroup {
     }
 
     /// Allocate a buffer of at least `size` bytes.
+    ///
+    /// When a buffer's last reference is dropped, its group keeps it for
+    /// reuse rather than freeing it. This method returns the first such
+    /// buffer at least `size` bytes long, so the buffer may be larger than
+    /// requested; check [`Buffer::size`]. A reused buffer keeps its previous
+    /// contents: nothing clears it. While searching, the group frees any
+    /// unused buffers too small for the request, so a group that alternates
+    /// between sizes reuses little.
     ///
     /// If the group has a limit and is full, this fails.
     pub fn alloc(&self, size: usize) -> Result<Buffer> {

@@ -670,6 +670,9 @@ impl Encoder {
     }
 
     /// Allocate a buffer from `group` big enough for one input frame.
+    ///
+    /// The buffer may be a reused one, holding an earlier frame; see
+    /// [`BufferGroup::alloc`].
     pub fn alloc_input(&self, group: &BufferGroup) -> Result<Buffer> {
         let size = self
             .layout
