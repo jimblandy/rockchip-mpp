@@ -298,6 +298,9 @@ impl Buffer {
     }
 
     /// Map the buffer for reading.
+    ///
+    /// Fails if MPP can't map the buffer, or the kernel can't prepare the
+    /// CPU cache for reading it.
     pub fn map(&self) -> Result<BufferMap<'_>> {
         // SAFETY: we own a reference, and `&self` excludes writers.
         unsafe { BufferMap::new(self.raw) }
@@ -307,13 +310,19 @@ impl Buffer {
     ///
     /// For cached buffers, the returned guard writes the CPU cache back to
     /// memory when dropped, so the hardware sees what you wrote.
+    ///
+    /// Fails if MPP can't map the buffer, or the kernel can't prepare the
+    /// CPU cache for access.
     pub fn map_mut(&mut self) -> Result<BufferMapMut<'_>> {
         // SAFETY: we own a reference, so the mapping lasts as long as `self`,
         // and `&mut self` gives us exclusive access to the bytes for the
         // lifetime of the returned guard.
         unsafe {
             let mut bytes = raw_bytes(self.raw)?;
-            sys::mpp_buffer_sync_begin_f(self.raw, 0, CALLER);
+            check(
+                sys::mpp_buffer_sync_begin_f(self.raw, 0, CALLER),
+                "mpp_buffer_sync_begin",
+            )?;
             Ok(BufferMapMut {
                 raw: self.raw,
                 data: bytes.as_mut(),
@@ -398,6 +407,9 @@ impl SharedBuffer {
     }
 
     /// Map the buffer for reading.
+    ///
+    /// Fails if MPP can't map the buffer, or the kernel can't prepare the
+    /// CPU cache for reading it.
     pub fn map(&self) -> Result<BufferMap<'_>> {
         // SAFETY: we own a reference, and shared buffers are never written.
         unsafe { BufferMap::new(self.raw) }
@@ -434,7 +446,10 @@ impl<'a> BufferMap<'a> {
     unsafe fn new(raw: sys::MppBuffer) -> Result<Self> {
         unsafe {
             let bytes = raw_bytes(raw)?;
-            sys::mpp_buffer_sync_begin_f(raw, 1, CALLER);
+            check(
+                sys::mpp_buffer_sync_begin_f(raw, 1, CALLER),
+                "mpp_buffer_sync_begin",
+            )?;
             Ok(BufferMap {
                 raw,
                 data: bytes.as_ref(),
@@ -453,15 +468,17 @@ impl std::ops::Deref for BufferMap<'_> {
 impl Drop for BufferMap<'_> {
     fn drop(&mut self) {
         // SAFETY: the buffer outlives the mapping.
-        unsafe {
-            sys::mpp_buffer_sync_end_f(self.raw, 1, CALLER);
-        }
+        let ret = unsafe { sys::mpp_buffer_sync_end_f(self.raw, 1, CALLER) };
+        // Ending CPU access doesn't wait for anything, so it fails only if
+        // the buffer is invalid, which would be a bug. MPP logs the error.
+        debug_assert!(ret >= 0, "mpp_buffer_sync_end failed: {ret}");
     }
 }
 
 /// A writable CPU mapping of a [`Buffer`]. Dereferences to `[u8]`.
 ///
-/// Dropping the mapping flushes CPU caches so the hardware sees the writes.
+/// For cached buffers, dropping the mapping writes the CPU cache back to
+/// memory, so the hardware sees what you wrote.
 pub struct BufferMapMut<'a> {
     raw: sys::MppBuffer,
     data: &'a mut [u8],
@@ -483,9 +500,9 @@ impl std::ops::DerefMut for BufferMapMut<'_> {
 impl Drop for BufferMapMut<'_> {
     fn drop(&mut self) {
         // SAFETY: the buffer outlives the mapping.
-        unsafe {
-            sys::mpp_buffer_sync_end_f(self.raw, 0, CALLER);
-        }
+        let ret = unsafe { sys::mpp_buffer_sync_end_f(self.raw, 0, CALLER) };
+        // As for `BufferMap`, failure here would be a bug.
+        debug_assert!(ret >= 0, "mpp_buffer_sync_end failed: {ret}");
     }
 }
 
