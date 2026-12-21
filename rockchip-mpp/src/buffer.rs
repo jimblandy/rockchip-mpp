@@ -282,7 +282,9 @@ impl Buffer {
         self.raw
     }
 
-    /// Return the buffer's size in bytes.
+    /// Return the buffer's capacity in bytes.
+    ///
+    /// To access the buffer's contents, use [`map`](Self::map).
     pub fn size(&self) -> usize {
         // SAFETY: we own a reference.
         unsafe { raw_size(self.raw) }
@@ -394,7 +396,9 @@ impl SharedBuffer {
         self.raw
     }
 
-    /// Return the buffer's size in bytes.
+    /// Return the buffer's capacity in bytes.
+    ///
+    /// To access the buffer's contents, use [`map`](Self::map).
     pub fn size(&self) -> usize {
         // SAFETY: we own a reference.
         unsafe { raw_size(self.raw) }
