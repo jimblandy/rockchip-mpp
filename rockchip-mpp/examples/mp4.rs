@@ -70,7 +70,10 @@ fn main() -> Result<()> {
     };
 
     let start = Instant::now();
-    decoder.decode(&Packet::new(track.config).with_extra_data(true), &mut on_event)?;
+    decoder.decode(
+        &Packet::new(track.config).with_extra_data(true),
+        &mut on_event,
+    )?;
     for sample in &track.samples {
         let data = file
             .get(sample.offset..sample.offset + sample.size)
@@ -183,7 +186,9 @@ impl<'a> VideoTrack<'a> {
         // Lay the samples out in their chunks.
         let mut offsets = Vec::with_capacity(count);
         for (r, &(first, per_chunk)) in runs.iter().enumerate() {
-            let end = runs.get(r + 1).map_or(chunks.len() as u32 + 1, |next| next.0);
+            let end = runs
+                .get(r + 1)
+                .map_or(chunks.len() as u32 + 1, |next| next.0);
             for chunk in first..end {
                 let mut offset = *chunks
                     .get(chunk as usize - 1)
@@ -223,7 +228,9 @@ impl<'a> VideoTrack<'a> {
         let ctts: Vec<i64> = match child(stbl, b"ctts") {
             // Version 1 offsets are signed; version 0 ones are nominally
             // unsigned, but some muxers write negative values anyway.
-            Ok(ctts) => expand(runs_of(ctts)?).map(|v| i64::from(v as i32)).collect(),
+            Ok(ctts) => expand(runs_of(ctts)?)
+                .map(|v| i64::from(v as i32))
+                .collect(),
             Err(_) => Vec::new(),
         };
 
