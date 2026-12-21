@@ -210,7 +210,7 @@ impl Drop for BufferGroup {
 /// # Safety
 ///
 /// Callers must own a reference to the buffer.
-unsafe fn raw_size(raw: sys::MppBuffer) -> usize {
+pub(crate) unsafe fn raw_size(raw: sys::MppBuffer) -> usize {
     unsafe { sys::mpp_buffer_get_size_with_caller(raw, CALLER) }
 }
 
@@ -218,15 +218,22 @@ unsafe fn raw_fd(raw: sys::MppBuffer) -> RawFd {
     unsafe { sys::mpp_buffer_get_fd_with_caller(raw, CALLER) }
 }
 
-/// Return the CPU address of `raw`'s contents, mapping it if necessary.
+/// Return `raw`'s contents as mapped into CPU memory, mapping the buffer
+/// if necessary.
+///
+/// MPP keeps the mapping until the buffer is freed.
 ///
 /// # Safety
 ///
 /// Callers must own a reference to the buffer.
-pub(crate) unsafe fn raw_ptr(raw: sys::MppBuffer) -> Result<NonNull<u8>> {
-    let _guard = MAP_LOCK.lock().unwrap_or_else(|e| e.into_inner());
-    let ptr = unsafe { sys::mpp_buffer_get_ptr_with_caller(raw, CALLER) };
-    NonNull::new(ptr.cast()).ok_or(Error::mpp(sys::MPP_ERR_NULL_PTR, "mpp_buffer_get_ptr"))
+pub(crate) unsafe fn raw_bytes(raw: sys::MppBuffer) -> Result<NonNull<[u8]>> {
+    let ptr = {
+        let _guard = MAP_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+        unsafe { sys::mpp_buffer_get_ptr_with_caller(raw, CALLER) }
+    };
+    let ptr =
+        NonNull::new(ptr.cast()).ok_or(Error::mpp(sys::MPP_ERR_NULL_PTR, "mpp_buffer_get_ptr"))?;
+    Ok(NonNull::slice_from_raw_parts(ptr, unsafe { raw_size(raw) }))
 }
 
 /// Return a borrowed file descriptor for `raw`, valid for `'a`.
@@ -301,18 +308,17 @@ impl Buffer {
     /// For cached buffers, the returned guard writes the CPU cache back to
     /// memory when dropped, so the hardware sees what you wrote.
     pub fn map_mut(&mut self) -> Result<BufferMapMut<'_>> {
-        let ptr = unsafe { raw_ptr(self.raw)? };
-        let len = self.size();
-        // SAFETY: we own a reference.
+        // SAFETY: we own a reference, so the mapping lasts as long as `self`,
+        // and `&mut self` gives us exclusive access to the bytes for the
+        // lifetime of the returned guard.
         unsafe {
+            let mut bytes = raw_bytes(self.raw)?;
             sys::mpp_buffer_sync_begin_f(self.raw, 0, CALLER);
+            Ok(BufferMapMut {
+                raw: self.raw,
+                data: bytes.as_mut(),
+            })
         }
-        Ok(BufferMapMut {
-            raw: self.raw,
-            ptr,
-            len,
-            _buffer: std::marker::PhantomData,
-        })
     }
 
     /// Copy `data` into the buffer at `offset`.
@@ -427,12 +433,11 @@ impl<'a> BufferMap<'a> {
     /// one writes the buffer.
     unsafe fn new(raw: sys::MppBuffer) -> Result<Self> {
         unsafe {
-            let ptr = raw_ptr(raw)?;
-            let len = raw_size(raw);
+            let bytes = raw_bytes(raw)?;
             sys::mpp_buffer_sync_begin_f(raw, 1, CALLER);
             Ok(BufferMap {
                 raw,
-                data: std::slice::from_raw_parts(ptr.as_ptr(), len),
+                data: bytes.as_ref(),
             })
         }
     }
@@ -459,23 +464,19 @@ impl Drop for BufferMap<'_> {
 /// Dropping the mapping flushes CPU caches so the hardware sees the writes.
 pub struct BufferMapMut<'a> {
     raw: sys::MppBuffer,
-    ptr: NonNull<u8>,
-    len: usize,
-    _buffer: std::marker::PhantomData<&'a mut Buffer>,
+    data: &'a mut [u8],
 }
 
 impl std::ops::Deref for BufferMapMut<'_> {
     type Target = [u8];
     fn deref(&self) -> &[u8] {
-        // SAFETY: the mapping covers `len` bytes, and we have exclusive access.
-        unsafe { std::slice::from_raw_parts(self.ptr.as_ptr(), self.len) }
+        self.data
     }
 }
 
 impl std::ops::DerefMut for BufferMapMut<'_> {
     fn deref_mut(&mut self) -> &mut [u8] {
-        // SAFETY: as above, and `&mut self` makes the access unique.
-        unsafe { std::slice::from_raw_parts_mut(self.ptr.as_ptr(), self.len) }
+        self.data
     }
 }
 
@@ -493,5 +494,3 @@ pub fn total_allocated() -> usize {
     // SAFETY: no preconditions.
     unsafe { sys::mpp_buffer_total_now() as usize }
 }
-
-pub(crate) const CALLER_NAME: *const core::ffi::c_char = CALLER;

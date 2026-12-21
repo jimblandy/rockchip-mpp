@@ -1,6 +1,6 @@
 //! Decoded frames.
 
-use crate::buffer::{SharedBuffer, raw_borrowed_fd, raw_ptr};
+use crate::buffer::{SharedBuffer, raw_borrowed_fd, raw_bytes};
 use crate::error::Result;
 use crate::types::{
     ChromaLocation, ColorInfo, ColorPrimaries, ColorRange, ColorSpace, ColorTransfer, PixelFormat,
@@ -263,11 +263,7 @@ impl DecodedFrame {
         // SAFETY: we own a reference to the buffer, so it stays mapped for
         // `'_`; MPP invalidated the CPU cache when it handed us the frame,
         // and nothing writes the buffer while we hold the frame.
-        unsafe {
-            let ptr = raw_ptr(buf)?;
-            let len = sys::mpp_buffer_get_size_with_caller(buf, crate::buffer::CALLER_NAME);
-            Ok(std::slice::from_raw_parts(ptr.as_ptr(), len))
-        }
+        unsafe { Ok(raw_bytes(buf)?.as_ref()) }
     }
 
     /// Return the frame's plane layout, or `None` for compressed, tiled, or

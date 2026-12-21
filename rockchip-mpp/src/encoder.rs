@@ -1,6 +1,6 @@
 //! Hardware video encoding.
 
-use crate::buffer::{Buffer, BufferGroup, SharedBuffer};
+use crate::buffer::{Buffer, BufferGroup, SharedBuffer, raw_size};
 use crate::config::{CfgKind, CfgObject, ConfigValue, EncKey, Settings, Value};
 use crate::context::{Context, Role};
 use crate::error::{Error, Result, check};
@@ -741,8 +741,7 @@ impl Encoder {
 
         // Make sure the hardware won't read past the end of the buffer.
         // SAFETY: the input holds a reference to the buffer.
-        let size =
-            unsafe { sys::mpp_buffer_get_size_with_caller(buffer, crate::buffer::CALLER_NAME) };
+        let size = unsafe { raw_size(buffer) };
         match (layout.frame_size(), frame.source) {
             (Some(required), _) => {
                 if size < required {

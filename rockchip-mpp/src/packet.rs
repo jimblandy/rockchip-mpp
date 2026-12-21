@@ -179,15 +179,15 @@ impl EncodedPacket {
     pub fn data(&self) -> &[u8] {
         // SAFETY: we own the packet; `pos` and `length` describe the encoded
         // data inside its buffer, which MPP synchronized for CPU reads.
-        unsafe {
+        let data = unsafe {
             let pos = sys::mpp_packet_get_pos(self.raw);
             let len = sys::mpp_packet_get_length(self.raw);
-            if pos.is_null() || len <= self.skip {
-                &[]
-            } else {
-                std::slice::from_raw_parts(pos.cast::<u8>().add(self.skip), len - self.skip)
+            if pos.is_null() {
+                return &[];
             }
-        }
+            std::slice::from_raw_parts(pos.cast::<u8>(), len)
+        };
+        data.get(self.skip..).unwrap_or(&[])
     }
 
     /// Presentation timestamp, copied from the input frame.
