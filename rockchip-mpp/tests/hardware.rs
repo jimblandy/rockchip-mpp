@@ -175,6 +175,25 @@ fn jpeg_roundtrip() {
     assert!(dec.decode(b"definitely not a jpeg").is_err());
 }
 
+/// With the default rate control, `quality` controls the output.
+#[test]
+fn jpeg_quality() {
+    let size = |quality| {
+        let config = EncoderConfig::new(CodingType::Mjpeg, W, H).quality(quality);
+        let mut enc = Encoder::new(&config).unwrap();
+        let group = BufferGroup::new_cached().unwrap();
+        let mut buf = enc.alloc_input(&group).unwrap();
+        fill(&enc, &mut buf, 0);
+        let packets = enc.encode(&buf).unwrap();
+        packets.iter().map(|p| p.len()).sum::<usize>()
+    };
+    let (low, high) = (size(20), size(95));
+    assert!(
+        high > 2 * low,
+        "quality 20: {low} bytes, quality 95: {high} bytes"
+    );
+}
+
 #[test]
 fn jpeg_to_rgb() {
     let config = EncoderConfig::new(CodingType::Mjpeg, W, H).quality(95);

@@ -214,7 +214,13 @@ impl EncoderConfig {
         self
     }
 
-    /// Set the JPEG quality factor, from 1 (worst) to 99 (best).
+    /// Set the JPEG quality factor, from 1 (worst) to 99 (best). The
+    /// default is 80.
+    ///
+    /// This takes effect only with fixed-QP rate control, which is the
+    /// default for JPEG. If you choose a bit rate with
+    /// [`rate_control`](Self::rate_control), MPP picks each frame's quality
+    /// itself to meet it, and ignores this setting.
     pub fn quality(mut self, q: u32) -> Self {
         self.quality = Some(q.clamp(1, 99));
         self
@@ -558,6 +564,34 @@ impl<'a> From<&'a DecodedFrame> for InputFrame<'a> {
 /// }
 /// # Ok::<(), Box<dyn std::error::Error>>(())
 /// ```
+///
+/// # Encoding a still JPEG
+///
+/// Each frame of a Motion JPEG stream is a complete JPEG file, so to encode
+/// a single image, encode one frame with [`CodingType::Mjpeg`]:
+///
+/// ```no_run
+/// use rockchip_mpp::{BufferGroup, CodingType, Encoder, EncoderConfig};
+///
+/// # let (width, height, nv12) = (640, 480, vec![0u8; 640 * 480 * 3 / 2]);
+/// let config = EncoderConfig::new(CodingType::Mjpeg, width, height).quality(90);
+/// let mut encoder = Encoder::new(&config)?;
+/// let group = BufferGroup::new_cached()?;
+/// let mut input = encoder.alloc_input(&group)?;
+/// // `nv12` holds a tightly packed NV12 image; this adds the stride padding.
+/// encoder.input_layout().copy_from_packed(&nv12, &mut input)?;
+/// let mut jpeg = Vec::new();
+/// for packet in encoder.encode(&input)? {
+///     jpeg.extend_from_slice(&packet);
+/// }
+/// std::fs::write("image.jpg", jpeg)?;
+/// # Ok::<(), Box<dyn std::error::Error>>(())
+/// ```
+///
+/// The output is a baseline JPEG, with no EXIF data or color profile. To
+/// encode many images of the same size, reuse the encoder. Leave the rate
+/// control at its default, or [`quality`](EncoderConfig::quality) has no
+/// effect.
 pub struct Encoder {
     ctx: Context,
     coding: CodingType,

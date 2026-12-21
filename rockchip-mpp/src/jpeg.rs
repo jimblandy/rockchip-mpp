@@ -16,6 +16,9 @@ use std::ptr;
 /// its own type, which decodes one complete image (or one frame of a Motion
 /// JPEG stream) per call.
 ///
+/// To encode JPEG images, use an [`Encoder`](crate::Encoder); see
+/// [Encoding a still JPEG](crate::Encoder#encoding-a-still-jpeg).
+///
 /// ```no_run
 /// use rockchip_mpp::JpegDecoder;
 ///
